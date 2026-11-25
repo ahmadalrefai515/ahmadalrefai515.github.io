@@ -1,0 +1,4 @@
+﻿الهوية.
+- logo.svg أو logo.png (بخلفية شفافة)
+- logo-animated.mp4 (اختياري)
+- favicon.png  (512x512، أيقونة التبويب)
