@@ -275,6 +275,25 @@
     ${filmstrip()}
     ${modal()}`;
 
+  /* ---------- عدّاد الزوار (GoatCounter: بدون كوكيز وبدون بيانات شخصية) ---------- */
+  const track = (() => {
+    const isLocal = /^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === "file:";
+    if (!S.analytics || isLocal) return () => {};
+    const s = document.createElement("script");
+    s.async = true;
+    s.src = "https://gc.zgo.at/count.js";
+    s.dataset.goatcounter = `https://${S.analytics}.goatcounter.com/count`;
+    document.head.append(s);
+    const sent = new Set();
+    // event: اسم الحدث (مشاهدة قسم، تشغيل فيديو، فتح CV…)؛ كل حدث بينحسب مرة وحدة بالزيارة
+    return (path, title) => {
+      if (sent.has(path)) return;
+      sent.add(path);
+      const go = () => window.goatcounter?.count?.({ path, title, event: true });
+      window.goatcounter?.count ? go() : s.addEventListener("load", go, { once: true });
+    };
+  })();
+
   /* ---------- اللوجو: بيظهر بس لو الملف موجود ---------- */
   const logo = $(".wordmark__logo");
   logo.addEventListener("load", () => { logo.hidden = false; $(".wordmark__dot").remove(); });
@@ -310,6 +329,14 @@
     });
   });
   document.addEventListener("click", () => closeQc());
+
+  // ضغطات التواصل (إيميل / واتساب / إنستغرام / PDF) — بنعرف شو كبسوا، مش مين
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".contact__link, .qc__actions a, .cv__head a");
+    if (!a) return;
+    const label = a.querySelector(".contact__label")?.textContent || a.closest(".qc")?.querySelector(".qc__label")?.textContent || "CV PDF";
+    track(`click/${label.toLowerCase().replace(/\s+/g, "-")}`, `Clicked: ${label}`);
+  });
   document.addEventListener("keydown", (e) => e.key === "Escape" && closeQc());
 
   /* ---------- الإطارات: إخفاء placeholder لما الصورة أو الفيديو يحمّل ---------- */
@@ -361,6 +388,7 @@
       const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (!vis) return;
       const id = vis.target.dataset.scene;
+      track(`view/${id}`, `Viewed: ${vis.target.querySelector("h2")?.textContent || id}`);
       accent = ACCENTS[vis.target.dataset.accent] || ACCENTS.amber;
       root.style.setProperty("--accent", accent);
       links.forEach((l) => (l.dataset.link === id ? l.setAttribute("aria-current", "true") : l.removeAttribute("aria-current")));
@@ -435,6 +463,7 @@
   $$("[data-watch]").forEach((btn) =>
     btn.addEventListener("click", () => {
       const src = btn.dataset.watch;
+      track(`watch/${src.split("/").slice(-2, -1)[0]}`, `Watched with sound: ${btn.dataset.title}`);
       openModal(btn.dataset.title, player(src, btn.dataset.ratio, src.replace("video.mp4", "poster.jpg")), btn.dataset.ratio === "9:16" ? "is-vertical" : "");
       const p = $(".player", body);
       p.dataset.missing = missing(src);
@@ -444,6 +473,7 @@
 
   // السيرة الذاتية
   const openCv = () => {
+    track("cv/open", "Opened CV");
     const c = S.cv;
     const html = `
       <article class="cv" dir="ltr" lang="en">
@@ -481,6 +511,7 @@
   $$("[data-format]").forEach((btn) =>
     btn.addEventListener("click", () => {
       const g = S.formats.groups.find((x) => x.id === btn.dataset.format);
+      track(`gallery/${g.id}`, `Opened gallery: ${g.title}`);
       const grid = g.clips
         .map((c) => `<div class="gallery__item">${frame({ src: `${g.folder}/${c}.mp4`, poster: `${g.folder}/${c}.jpg`, label: c, ratio: g.ratio })}</div>`)
         .join("");

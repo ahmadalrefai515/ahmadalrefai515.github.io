@@ -19,6 +19,11 @@ window.SITE = {
   year: "2026",
   logo: "brand/logo.png",                 // لو مش موجود بيظهر اسمك نص
 
+  /* ---------- عدّاد الزوار (GoatCounter) ----------
+     اسم حسابك على goatcounter.com. فاضي "" = العداد مطفي.
+     الإحصائيات بتشوفها على: https://ahmadalrefai.goatcounter.com      */
+  analytics: "ahmadalrefai",
+
   /* ---------- نصوص الواجهة (الأزرار والعناوين الصغيرة) ---------- */
   ui: {
     skip: "Skip to projects",
