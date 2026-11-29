@@ -21,8 +21,8 @@ window.SITE = {
 
   /* ---------- عدّاد الزوار (GoatCounter) ----------
      اسم حسابك على goatcounter.com. فاضي "" = العداد مطفي.
-     الإحصائيات بتشوفها على: https://ahmadalrefai.goatcounter.com      */
-  analytics: "ahmadalrefai",
+     الإحصائيات بتشوفها على: https://ahmadalrefai515.goatcounter.com      */
+  analytics: "ahmadalrefai515",
 
   /* ---------- نصوص الواجهة (الأزرار والعناوين الصغيرة) ---------- */
   ui: {
